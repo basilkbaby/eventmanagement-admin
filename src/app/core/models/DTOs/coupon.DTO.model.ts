@@ -34,8 +34,11 @@ export interface CouponDto {
   applyToAllTickets: boolean;
   ticketsRequired?: number;
   ticketRuleDescription?: string;
-  // Section exclusions
+  // Section exclusions (seated events)
   excludedSections?: string[];
+  // Ticket-category exclusions (general-admission events) — by ticket type name.
+  // The coupon still applies, but NOT to these ticket lines.
+  excludedTicketTypes?: string[];
   // Bulk-discount specific
   allSectionsEvents?: string[];   // events where excludedSections is ignored
   isAutomatic: boolean;           // false = coupon code, true = bulk discount rule

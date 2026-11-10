@@ -87,6 +87,22 @@ export class CouponsListComponent implements OnInit {
     if (i >= 0) this.excludedSectionsList.splice(i, 1);
   }
 
+  // Chip input for excluded ticket categories (general-admission events)
+  excludedTicketTypesList: string[] = [];
+
+  addExcludedTicketType(event: MatChipInputEvent): void {
+    const value = (event.value || '').trim();
+    if (value && !this.excludedTicketTypesList.includes(value)) {
+      this.excludedTicketTypesList.push(value);
+    }
+    event.chipInput!.clear();
+  }
+
+  removeExcludedTicketType(ticketType: string): void {
+    const i = this.excludedTicketTypesList.indexOf(ticketType);
+    if (i >= 0) this.excludedTicketTypesList.splice(i, 1);
+  }
+
   // Data
   coupons: CouponDto[] = [];
   filteredCoupons: CouponDto[] = [];
@@ -159,7 +175,8 @@ export class CouponsListComponent implements OnInit {
       maxTickets: [null, [Validators.min(0)]],
       applyToAllTickets: [true],
       ticketsRequired: [null, [Validators.min(1)]],
-      excludedSections: ['']
+      excludedSections: [''],
+      excludedTicketTypes: ['']
     });
 
     this.couponForm.get('discountType')?.valueChanges.subscribe(type => {
@@ -310,6 +327,7 @@ export class CouponsListComponent implements OnInit {
 
     if (coupon) {
       this.excludedSectionsList = [...(coupon.excludedSections || [])];
+      this.excludedTicketTypesList = [...(coupon.excludedTicketTypes || [])];
       this.couponForm.patchValue({
         ...coupon,
         discountType: coupon.discountType,
@@ -318,10 +336,12 @@ export class CouponsListComponent implements OnInit {
         maxTickets: coupon.maxTickets || null,
         applyToAllTickets: coupon.applyToAllTickets ?? true,
         ticketsRequired: coupon.ticketsRequired || null,
-        excludedSections: ''
+        excludedSections: '',
+        excludedTicketTypes: ''
       });
     } else {
       this.excludedSectionsList = [];
+      this.excludedTicketTypesList = [];
       this.couponForm.reset({
         code: this.couponService.generateCouponCode(),
         name: '',
@@ -343,7 +363,8 @@ export class CouponsListComponent implements OnInit {
         maxTickets: null,
         applyToAllTickets: true,
         ticketsRequired: null,
-        excludedSections: ''
+        excludedSections: '',
+        excludedTicketTypes: ''
       });
     }
 
@@ -367,6 +388,7 @@ export class CouponsListComponent implements OnInit {
 
     const formValue = this.couponForm.value;
     const excludedSections = [...this.excludedSectionsList];
+    const excludedTicketTypes = [...this.excludedTicketTypesList];
 
     const couponData: CouponDto = {
       id: this.isEditMode && this.selectedCoupon ? this.selectedCoupon.id : undefined,
@@ -399,6 +421,7 @@ export class CouponsListComponent implements OnInit {
       applyToAllTickets: formValue.applyToAllTickets,
       ticketsRequired: formValue.ticketsRequired || null,
       excludedSections,
+      excludedTicketTypes,
       isAutomatic: false,
       canApplyWithCoupon: false
     };
