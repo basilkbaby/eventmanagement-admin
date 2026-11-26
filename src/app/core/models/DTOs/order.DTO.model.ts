@@ -27,7 +27,12 @@ export interface OrderDto {
 
   // Collections
   seats: OrderSeatDto[];
-  
+
+  // General-admission ticket units (one per attendee). Empty for seated orders;
+  // seated orders use `seats` instead. Use `ticketCount` for a type-agnostic total.
+  ticketItems?: OrderTicketItemDto[];
+  ticketCount?: number;
+
   // Additional API properties
   qrCodeData?: string | null;
   serviceFeeType?: string;
@@ -72,6 +77,17 @@ export interface OrderSeatDto {
   couponDiscount?: number;
   priceAtBooking?: number;
   finalPrice?: number;
+  isCheckedIn: boolean;
+  checkedInAt?: string;
+  checkedInBy?: string;
+}
+
+export interface OrderTicketItemDto {
+  ticketItemId: string;
+  ticketTypeId: string;
+  ticketTypeName: string;
+  price: number;
+  ticketNumber: string;
   isCheckedIn: boolean;
   checkedInAt?: string;
   checkedInBy?: string;

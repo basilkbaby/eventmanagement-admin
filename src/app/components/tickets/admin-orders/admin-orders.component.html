@@ -276,21 +276,30 @@
               </div>
             </div>
             
-            <!-- Seats Tags -->
+            <!-- Seats / Tickets Tags -->
             <div class="cell seats-info">
               <div class="seats-tags">
-                <span *ngFor="let seat of order.seats" 
-                      class="seat-tag" 
+                <!-- Seated events -->
+                <span *ngFor="let seat of order.seats"
+                      class="seat-tag"
                       [class.cancelled]="seat.isCancelled"
                       [class.checked-in]="seat.isCheckedIn"
                       [matTooltip]="seat.isCheckedIn ? ('Checked in: ' + (seat.checkedInAt | date:'short')) : 'Not checked in'">
                   {{ seat.seatNumber }}
                   <mat-icon *ngIf="seat.isCheckedIn" class="check-icon">check_circle</mat-icon>
                 </span>
+                <!-- General-admission events: one tag per ticket unit, labelled by ticket type -->
+                <span *ngFor="let ticket of order.ticketItems"
+                      class="seat-tag"
+                      [class.checked-in]="ticket.isCheckedIn"
+                      [matTooltip]="ticket.isCheckedIn ? ('Checked in: ' + (ticket.checkedInAt | date:'short')) : 'Not checked in'">
+                  {{ ticket.ticketTypeName }}
+                  <mat-icon *ngIf="ticket.isCheckedIn" class="check-icon">check_circle</mat-icon>
+                </span>
               </div>
               <div class="seats-count">
-                {{ order._totalSeats }} seats
-                <span class="checked-in-count" 
+                {{ order._totalSeats }} {{ order._isGeneralAdmission ? 'tickets' : 'seats' }}
+                <span class="checked-in-count"
                       [class.all-checked]="order._allCheckedIn">
                   ({{ order._checkedInCount }}/{{ order._totalSeats }} checked in)
                 </span>

@@ -80,13 +80,26 @@ readonly searchSeatNumber = signal('');
 private checkedInCountCache = new Map<string, number>();
 readonly ordersWithCheckinData = computed(() => {
   const orders = this.allOrders();
-  return orders.map(order => ({
-    ...order,
-    _checkedInCount: order.seats?.filter(s => s.isCheckedIn).length || 0,
-    _totalSeats: order.seats?.length || 0,
-    _allCheckedIn: order.seats?.every(s => s.isCheckedIn) || false,
-    _hasCheckedIn: order.seats?.some(s => s.isCheckedIn) || false
-  }));
+  return orders.map(order => {
+    // A booked "unit" is a seat (seated event) or a ticket item (general admission).
+    // GA orders have no seats, so counts must include ticketItems or they show as 0.
+    const seats = order.seats || [];
+    const ticketItems = order.ticketItems || [];
+    const isGeneralAdmission = ticketItems.length > 0 && seats.length === 0;
+    const checkedInCount =
+      seats.filter(s => s.isCheckedIn).length +
+      ticketItems.filter(t => t.isCheckedIn).length;
+    const totalUnits = seats.length + ticketItems.length;
+    return {
+      ...order,
+      _isGeneralAdmission: isGeneralAdmission,
+      _checkedInCount: checkedInCount,
+      _totalSeats: totalUnits,
+      _allCheckedIn: totalUnits > 0 &&
+        seats.every(s => s.isCheckedIn) && ticketItems.every(t => t.isCheckedIn),
+      _hasCheckedIn: checkedInCount > 0
+    };
+  });
 });
 
 
@@ -172,31 +185,38 @@ readonly displayedOrders = computed(() => {
 // Pre-compute stats with all values
 readonly stats = computed(() => {
   const orders = this.allOrders();
-  const allSeats = orders.flatMap(order => order.seats || []);
+  // Normalise every booked unit to a common shape so seated (seats) and
+  // general-admission (ticketItems) orders are both counted. GA has no seats.
+  const unitsOf = (order: OrderDto) => [
+    ...(order.seats || []).map(s => ({ isCheckedIn: s.isCheckedIn, isCancelled: !!s.isCancelled })),
+    ...(order.ticketItems || []).map(t => ({ isCheckedIn: t.isCheckedIn, isCancelled: false }))
+  ];
+  const allSeats = orders.flatMap(order => unitsOf(order));
   const totalOrders = orders.length;
-  
+
   const confirmedOrders = orders.filter(o => o.status === OrderStatus.CONFIRMED);
   const totalRevenue = confirmedOrders.reduce((sum, order) => sum + order.totalAmount, 0);
-  
+
   // Calculate check-in statistics
   const checkedInSeats = allSeats.filter(s => s.isCheckedIn).length;
   const pendingCheckInSeats = allSeats.filter(s => !s.isCancelled && !s.isCheckedIn).length;
-  
-  const ordersWithCheckIn = orders.filter(o => 
-    o.seats?.some(s => s.isCheckedIn)
+
+  const ordersWithCheckIn = orders.filter(o =>
+    unitsOf(o).some(s => s.isCheckedIn)
   ).length;
-  
-  const fullyCheckedInOrders = orders.filter(o => 
-    o.status === OrderStatus.CONFIRMED && 
-    o.seats?.every(s => s.isCheckedIn)
-  ).length;
-  
-  const partiallyCheckedInOrders = orders.filter(o => 
-    o.status === OrderStatus.CONFIRMED && 
-    o.seats?.some(s => s.isCheckedIn) && 
-    !o.seats?.every(s => s.isCheckedIn)
-  ).length;
-  
+
+  const fullyCheckedInOrders = orders.filter(o => {
+    const units = unitsOf(o);
+    return o.status === OrderStatus.CONFIRMED &&
+      units.length > 0 && units.every(s => s.isCheckedIn);
+  }).length;
+
+  const partiallyCheckedInOrders = orders.filter(o => {
+    const units = unitsOf(o);
+    return o.status === OrderStatus.CONFIRMED &&
+      units.some(s => s.isCheckedIn) && !units.every(s => s.isCheckedIn);
+  }).length;
+
   return {
     totalOrders,
     totalSeats: allSeats.length,
