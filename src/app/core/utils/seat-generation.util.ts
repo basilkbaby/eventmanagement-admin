@@ -297,7 +297,11 @@ export function generateVenueSeats(sections: VenueSection[]): GeneratedSeats {
           let columnPosition: number;
           let numericSeatNumber: number;
           if (shaped) {
-            columnPosition    = currentColumnPosition + rowAnchor + k;
+            // Column gaps apply to the seat's position within the block width, so the
+            // aisle stays a straight vertical line across rows of differing widths.
+            const blockPos  = rowAnchor + k;
+            const gapOffset = gapCols.filter((g: number) => (blockPos + 1) > g).length * gapSize;
+            columnPosition    = currentColumnPosition + blockPos + gapOffset;
             numericSeatNumber = numberFor(k + 1, rowWidth) + rowOffsetNum;
           } else {
             const c = fromColumn + k;
@@ -351,6 +355,8 @@ export function generateVenueSeats(sections: VenueSection[]): GeneratedSeats {
 
       if (shaped) {
         currentColumnPosition += blockWidth;
+        // Widen the block so following blocks don't overlap the inserted aisle(s).
+        currentColumnPosition += gapCols.filter((g: number) => g >= 1 && g < blockWidth).length * gapSize;
       } else {
         currentColumnPosition += (toColumn - fromColumn + 1);
         currentColumnPosition += gapCols.filter((g: number) => g >= fromColumn && g < toColumn).length * gapSize;
