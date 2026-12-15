@@ -269,6 +269,10 @@
                                 <label class="ff-label">Logo URL</label>
                                 <input class="ff-control" formControlName="logoUrl"
                                     placeholder="https://example.com/logo.png">
+                                <app-image-upload *ngIf="isSuperAdmin" [folder]="imageFolder('logos')"
+                                    [value]="organizationsForm.get('logoUrl')?.value || ''"
+                                    (valueChange)="organizationsForm.get('logoUrl')?.setValue($event); organizationsForm.get('logoUrl')?.markAsDirty()">
+                                </app-image-upload>
                             </div>
 
                             <div class="ff-field half-width">
