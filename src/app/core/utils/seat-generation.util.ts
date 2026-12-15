@@ -93,11 +93,12 @@ export function applyRotationToSection(
 }
 
 /**
- * Horizontally shears (slants) one section's seats (and its row labels), in place.
- * Unlike rotation, rows stay horizontal — each row is shifted sideways by an amount
- * proportional to its distance from the section's vertical centre, so the block leans
- * into a parallelogram (level top/bottom, slanted left/right edges). Positive skew
- * leans the top to the right. skewDeg 0 (or falsy) is a no-op.
+ * Vertically shears (slants) one section's seats (and its row labels), in place.
+ * Unlike rotation, the COLUMNS stay vertical — each seat's y is shifted by an amount
+ * proportional to its horizontal distance from the section's centre, so every row tilts
+ * (seat 1 → last descends for positive skew) while seat 1 of every row stays on one
+ * vertical line and the last seat on another. The block becomes a parallelogram with
+ * vertical left/right edges and slanted top/bottom. skewDeg 0 (or falsy) is a no-op.
  * Apply AFTER curve/rotation. Kept identical to the client's applyShearToSection.
  */
 export function applyShearToSection(
@@ -108,14 +109,18 @@ export function applyShearToSection(
   const k = Math.tan(((skewDeg || 0) * Math.PI) / 180);
   if (k === 0 || points.length === 0) return;
 
-  let minY = Infinity, maxY = -Infinity;
-  for (const p of points) { if (p.cy < minY) minY = p.cy; if (p.cy > maxY) maxY = p.cy; }
-  const midY = (minY + maxY) / 2;
+  let minX = Infinity, maxX = -Infinity;
+  for (const p of points) { if (p.cx < minX) minX = p.cx; if (p.cx > maxX) maxX = p.cx; }
+  const midX = (minX + maxX) / 2;
 
-  const shear = (x: number, y: number): { x: number; y: number } => ({ x: x + k * (midY - y), y });
-
-  for (const p of points) { const s = shear(p.cx, p.cy); p.cx = s.x; p.cy = s.y; }
-  for (const l of labels) { const s = shear(l.x,  l.y);  l.x  = s.x; l.y  = s.y; }
+  // Seats: y shifts by k*(x - midX); x unchanged so columns stay vertical.
+  for (const p of points) { p.cy = p.cy + k * (p.cx - midX); }
+  // Labels: clamp to the block's x-range so a left label tracks seat 1's new y and a
+  // right label tracks the last seat's new y (keeps row letters aligned after the tilt).
+  for (const l of labels) {
+    const cx = Math.max(minX, Math.min(maxX, l.x));
+    l.y = l.y + k * (cx - midX);
+  }
 }
 
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
