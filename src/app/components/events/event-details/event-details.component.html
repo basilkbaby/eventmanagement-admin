@@ -8,6 +8,11 @@
         <span class="material-icons">{{ event.isActive ? 'visibility' : 'visibility_off' }}</span>
         {{ event.isActive ? 'Hide from site' : 'Show on site' }}
       </button>
+      <button class="ed-btn ed-btn--soft" (click)="toggleFeatured()"
+              [class.is-active]="event.featured">
+        <span class="material-icons">{{ event.featured ? 'star' : 'star_border' }}</span>
+        {{ event.featured ? 'Unfeature' : 'Feature on homepage' }}
+      </button>
       <button *ngIf="isSuperAdmin" class="ed-btn ed-btn--soft" (click)="openCloneModal()">
         <span class="material-icons">content_copy</span>
         Clone Event
@@ -63,6 +68,10 @@
         <span class="ed-pill" [class.ed-pill--on]="event.isActive" [class.ed-pill--off]="!event.isActive">
           <span class="ed-dot"></span>
           {{ event.isActive ? 'Active' : 'Inactive' }}
+        </span>
+        <span class="ed-pill ed-pill--featured" *ngIf="event.featured">
+          <span class="material-icons">star</span>
+          Featured
         </span>
       </div>
       <h1 class="ed-hero__title">{{ event.title }}</h1>

@@ -176,6 +176,29 @@ export class EventDetailsComponent implements OnInit {
     }
   }
 
+  // Feature / unfeature the event (controls promotion on the public homepage).
+  toggleFeatured() {
+    if (this.event) {
+      const newFeaturedStatus = !this.event.featured;
+      this.eventService.toggleFeatured(this.event.id).subscribe({
+        next: (response) => {
+          if (response && this.event) {
+            // Trust the server's value when returned, else fall back to the optimistic flip.
+            this.event.featured = response.featured ?? newFeaturedStatus;
+            const message = this.event.featured
+              ? 'Event is now featured on the homepage'
+              : 'Event is no longer featured';
+            this.snackBar.open(message, 'Close', { duration: 3000 });
+          }
+        },
+        error: (error) => {
+          console.error('Error updating featured status:', error);
+          this.snackBar.open('Failed to update featured status', 'Close', { duration: 3000 });
+        }
+      });
+    }
+  }
+
   // ── Clone event ────────────────────────────────────────────────────────────
   openCloneModal() {
     if (!this.event) return;
