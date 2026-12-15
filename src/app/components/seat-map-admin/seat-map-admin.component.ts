@@ -9,7 +9,7 @@ import {
   TicketType, VenueData, VenueSection
 } from '../../core/models/DTOs/seats.DTO.model';
 import { SeatMapVisualComponent } from './seat-map-visual/seat-map-visual.component';
-import { applyCurveToSection, applyRotationToSection, parseRowNums } from '../../core/utils/seat-generation.util';
+import { applyCurveToSection, applyRotationToSection, applyShearToSection, parseRowNums } from '../../core/utils/seat-generation.util';
 import { AdminSeatService } from '../../core/services/admin-seat.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { FormatDatePipe } from '../../core/pipes/format-date.pipe';
@@ -568,6 +568,7 @@ export class SeatMapAdminComponent implements OnInit, OnDestroy {
       // Bend this section's rows onto an arc, then tilt the whole block, when configured.
       applyCurveToSection(this.seats.slice(seatStart), this.rowLabels.slice(labelStart), section.curveStrength);
       applyRotationToSection(this.seats.slice(seatStart), this.rowLabels.slice(labelStart), (section as any).rotation);
+      applyShearToSection(this.seats.slice(seatStart), this.rowLabels.slice(labelStart), (section as any).skew);
     });
   }
 

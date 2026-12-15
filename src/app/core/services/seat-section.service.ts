@@ -28,6 +28,7 @@ export interface SectionDto {
   rowOffset: number | null;
   curveStrength: number;
   rotation: number;
+  skew: number;
   rowWidthStep: number;
   seatStartNumber: number;
   blockGap: number;
@@ -75,6 +76,7 @@ export interface CreateSectionRequest {
   rowOffset: number | null;
   curveStrength: number;
   rotation: number;
+  skew: number;
   rowWidthStep: number;
   seatStartNumber: number;
   blockGap: number;
@@ -105,6 +107,7 @@ export interface UpdateSectionRequest {
   rowOffset: number | null;
   curveStrength: number;
   rotation: number;
+  skew: number;
   rowWidthStep: number;
   seatStartNumber: number;
   blockGap: number;

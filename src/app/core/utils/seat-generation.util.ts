@@ -92,6 +92,32 @@ export function applyRotationToSection(
   for (const l of labels) { const r = rot(l.x,  l.y);  l.x  = r.x; l.y  = r.y; }
 }
 
+/**
+ * Horizontally shears (slants) one section's seats (and its row labels), in place.
+ * Unlike rotation, rows stay horizontal — each row is shifted sideways by an amount
+ * proportional to its distance from the section's vertical centre, so the block leans
+ * into a parallelogram (level top/bottom, slanted left/right edges). Positive skew
+ * leans the top to the right. skewDeg 0 (or falsy) is a no-op.
+ * Apply AFTER curve/rotation. Kept identical to the client's applyShearToSection.
+ */
+export function applyShearToSection(
+  points: { cx: number; cy: number }[],
+  labels: { x: number; y: number }[],
+  skewDeg: number | undefined | null
+): void {
+  const k = Math.tan(((skewDeg || 0) * Math.PI) / 180);
+  if (k === 0 || points.length === 0) return;
+
+  let minY = Infinity, maxY = -Infinity;
+  for (const p of points) { if (p.cy < minY) minY = p.cy; if (p.cy > maxY) maxY = p.cy; }
+  const midY = (minY + maxY) / 2;
+
+  const shear = (x: number, y: number): { x: number; y: number } => ({ x: x + k * (midY - y), y });
+
+  for (const p of points) { const s = shear(p.cx, p.cy); p.cx = s.x; p.cy = s.y; }
+  for (const l of labels) { const s = shear(l.x,  l.y);  l.x  = s.x; l.y  = s.y; }
+}
+
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 // Seat pitch — must stay in sync with the canvas renderer (SeatMapVisualComponent GAP = 26).
 const GAP = 26;
@@ -378,6 +404,7 @@ export function generateVenueSeats(sections: VenueSection[]): GeneratedSeats {
     // Bend this section's rows onto an arc, then tilt the whole block, when configured.
     applyCurveToSection(seats.slice(seatStart), rowLabels.slice(labelStart), section.curveStrength);
     applyRotationToSection(seats.slice(seatStart), rowLabels.slice(labelStart), section.rotation);
+    applyShearToSection(seats.slice(seatStart), rowLabels.slice(labelStart), (section as any).skew);
   });
 
   return { seats, rowLabels };

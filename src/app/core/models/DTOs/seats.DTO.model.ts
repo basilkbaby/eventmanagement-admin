@@ -36,6 +36,7 @@ export interface VenueSection {
   rowOffset?: number;
   curveStrength?: number;          // 0 = flat grid; 1-100 bends rows onto a bounded arc
   rotation?: number;               // degrees; rotates the whole block around its centre
+  skew?: number;                   // degrees; horizontal shear - rows stay level, sides slant
   rowWidthStep?: number;           // taper: extra seats added per row going back
   seatStartNumber?: number;        // first seat number in the section (default 1)
   blockGap?: number;               // aisle width (columns) between blocks (default 2)

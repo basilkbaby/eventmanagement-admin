@@ -282,7 +282,12 @@
             <div class="ff-field">
               <label class="ff-label">Rotation — {{ sectionForm.get('rotation')?.value || 0 }}°</label>
               <input class="ff-control" type="range" min="-45" max="45" step="1" formControlName="rotation">
-              <div class="ff-hint">Tilts the whole block. Use to slant side blocks toward the stage (e.g. −18° left, +18° right).</div>
+              <div class="ff-hint">Tilts the whole block (rows tilt too). Use to slant side blocks toward the stage (e.g. −18° left, +18° right).</div>
+            </div>
+            <div class="ff-field">
+              <label class="ff-label">Slant (skew) — {{ sectionForm.get('skew')?.value || 0 }}°</label>
+              <input class="ff-control" type="range" min="-45" max="45" step="1" formControlName="skew">
+              <div class="ff-hint">Leans the block into a parallelogram while rows stay level (sides slant). Positive leans the top right — e.g. +18° left wing, −18° right wing.</div>
             </div>
             <div class="ff-field">
               <label class="ff-label">Widen / row</label>
