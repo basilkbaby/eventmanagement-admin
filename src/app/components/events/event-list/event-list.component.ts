@@ -124,7 +124,7 @@ export class EventListComponent implements OnInit {
   loadEvents() {
     this.isLoading = true;
     
-    this.eventService.getEvents().subscribe({
+    this.eventService.getEvents({ pageSize: 50 }).subscribe({
       next: (events) => {
         this.events = events;
         this.updateFilterCounts();
